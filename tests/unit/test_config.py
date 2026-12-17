@@ -85,3 +85,23 @@ def test_env_override_still_wins(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     cfg = AppConfig(_env_file=None)  # type: ignore[call-arg]
     assert cfg.data_dir == tmp_path / "d" and cfg.database_url == "sqlite:///x.db"
 
+
+def test_token_cli_same_from_any_cwd(settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys) -> None:  # type: ignore[no-untyped-def]
+    """`vanta token` writes/reads PROJECT_ROOT/.env (patched to a tmp file here), whatever the cwd."""
+    import app.config as config
+    from vanta.cli import main
+
+    env_file = tmp_path / "root" / ".env"
+    env_file.parent.mkdir()
+    monkeypatch.setattr(config, "ENV_FILE", env_file)
+    tokens = []
+    for d in ("x", "y"):
+        (tmp_path / d).mkdir()
+        monkeypatch.chdir(tmp_path / d)
+        monkeypatch.delenv("VANTA_API_TOKEN", raising=False)
+        get_config.cache_clear()
+        assert main(["token"]) == 0
+        tokens.append(capsys.readouterr().out.strip())
+        assert not (tmp_path / d / ".env").exists()
+    assert tokens[0] == tokens[1] and len(tokens[0]) >= 40
+    assert tokens[0] in env_file.read_text()
