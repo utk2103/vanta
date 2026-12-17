@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body { width: 280px; font: 13px system-ui; margin: 12px; }
+  label, button, select, input { display: block; width: 100%; margin: 6px 0; box-sizing: border-box; }
+  #status.online { color: #15803d; } #status.offline { color: #b91c1c; }
+</style>
+<b>Vanta</b> <span id="status">checking...</span>
+<label>Preset <select id="preset"><option value="">(none)</option></select></label>
+<label>Output folder (blank = server default) <input id="out" type="text"></label>
+<button id="capture">Capture page</button>
+<button id="record">Record tab</button>
+<button id="discard" hidden>Discard recording</button>
+<button id="ui">Open UI</button>
+<div id="msg"></div>
+<script type="module" src="popup.js"></script>
