@@ -1,0 +1,29 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# env
+.env
+.env.*
+!.env.example
+
+# runtime data
+data/
+
+# frontend
+node_modules/
+frontend/.next/
+
+# local tooling
+.superpowers/
+.claude/
+.DS_Store
