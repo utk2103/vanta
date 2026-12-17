@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Terminal palette from Prompt-Studio */
+:root {
+  --g1: #33ff66;
+  --g2: #00cc44;
+  --g3: #007722;
+  --gd: #004411;
+  --yl: #ffcc00;
+  --rd: #ff4444;
+  --cy: #00ccff;
+  --wh: #e8ffe8;
+  --bg: #080c08;
+  --bg2: #0b100b;
+  --bd: #003311;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--g1);
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* CRT scanlines */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.065) 2px, rgba(0, 0, 0, 0.065) 4px);
+}
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--gd); }
+::-webkit-scrollbar-thumb:hover { background: var(--g3); }
+
+input, select, textarea { outline: none; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 1px var(--g3); }
+button { cursor: pointer; transition: all 0.12s ease; }
+button:active { transform: scale(0.97); }
+button:disabled { cursor: not-allowed; opacity: 0.4; }
+
+.glow { text-shadow: 0 0 9px rgba(51, 255, 102, 0.55); }
+.bar-fill { transition: width 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+
+@layer components {
+  .label { @apply text-[10px] uppercase tracking-[0.18em] text-g3; }
+  .field { @apply border border-bd bg-bg2 px-2 py-1 text-sm text-wh; }
+  .btn { @apply border border-g3 px-3 py-1 text-xs uppercase tracking-widest text-g1 hover:bg-gd; }
+  .btn-primary { @apply border-g1 bg-gd; }
+  .panel { @apply border border-bd bg-bg2 p-4; }
+  .h1 { @apply glow mb-6 text-lg uppercase tracking-[0.2em] text-g1; }
+}
