@@ -1,0 +1,85 @@
+[project]
+name = "vanta"
+version = "0.1.0"
+description = "Local-first video workbench: compress, reframe, analyse and capture videos with ffmpeg."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "pydantic>=2.9",
+    "pydantic-settings>=2.4.0",
+    "python-dotenv>=1.0.1",
+    "fastapi[standard]>=0.115.0",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.9",
+    "sqlalchemy>=2.0.36",
+    "alembic>=1.14.0",
+    "httpx>=0.27.0",
+    "opencv-python-headless>=4.10",
+    "numpy",
+]
+
+[project.optional-dependencies]
+capture = ["playwright>=1.48"]
+postgres = ["psycopg[binary]>=3.2"]
+
+[project.scripts]
+vanta = "vanta.cli:main"
+
+[tool.pdm.build]
+includes = ["app", "vanta"]
+
+[dependency-groups]
+test = [
+    "pytest>=8.0.0",
+    "httpx>=0.27.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0.0",
+]
+lint = [
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+    "bandit>=1.7.9",
+]
+
+[tool.uv]
+default-groups = ["test", "lint"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+exclude = [".git", ".venv", "alembic/versions", "frontend", "extension"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "SIM", "UP", "T20"]
+ignore = ["B008"]  # FastAPI Depends() default
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app"]
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+fail_under = 70
+precision = 2
+show_missing = true
+
+[tool.bandit]
+exclude_dirs = ["tests", "frontend", "extension", "docs"]
+
+[build-system]
+requires = ["pdm-backend"]
+build-backend = "pdm.backend"
