@@ -1,0 +1,59 @@
+# Run `mkdir -p media` first (or set VANTA_MEDIA_DIR) so the media dir is not created root-owned.
+# Packaging only. The supported way to run Vanta is natively (see README).
+services:
+  api:
+    build:
+      context: .
+      dockerfile: dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      VANTA_API_TOKEN: ${VANTA_API_TOKEN:?set VANTA_API_TOKEN}
+      # Postgres: VANTA_DATABASE_URL=postgresql+psycopg://vanta:vanta@postgres:5432/vanta docker compose --profile postgres up
+      VANTA_DATABASE_URL: ${VANTA_DATABASE_URL:-sqlite:////data/vanta.db}
+      VANTA_ALLOWED_ROOTS: '["/media"]'
+      VANTA_ALLOW_ORIGINS: '["http://localhost:3000"]'
+      VANTA_EXTENSION_ID: ${VANTA_EXTENSION_ID:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    volumes:
+      - vanta-data:/data
+      - ${VANTA_MEDIA_DIR:-./media}:/media
+
+  frontend:
+    image: node:20-slim
+    working_dir: /app
+    # inside the container Next must listen on all interfaces; the port is published on host loopback only
+    command: sh -c "npm ci && npx next dev -H 0.0.0.0"
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      VANTA_API_URL: http://api:8000
+      VANTA_API_TOKEN: ${VANTA_API_TOKEN:?set VANTA_API_TOKEN}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - api
+
+  # Optional: set VANTA_DATABASE_URL to the postgresql+psycopg URL above (driver is the `postgres` extra, installed in the image).
+  postgres:
+    image: postgres:16
+    profiles: [postgres]
+    environment:
+      POSTGRES_USER: vanta
+      POSTGRES_PASSWORD: vanta
+      POSTGRES_DB: vanta
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vanta"]
+      interval: 5s
+      retries: 10
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  vanta-data:
+  pgdata:
