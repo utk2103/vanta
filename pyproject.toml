@@ -56,7 +56,7 @@ ignore = ["B008"]  # FastAPI Depends() default
 
 [tool.mypy]
 python_version = "3.12"
-files = ["app"]
+files = ["app", "vanta"]
 strict = true
 ignore_missing_imports = true
 plugins = ["pydantic.mypy"]

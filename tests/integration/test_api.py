@@ -183,6 +183,14 @@ def test_capture_without_playwright_is_503(client: TestClient, monkeypatch: pyte
     assert res.status_code == 503 and "playwright install" in res.json()["detail"]
 
 
+def test_install_hint_is_one_constant() -> None:
+    import app.routes.capture as route
+    import app.services.capture as service
+    import vanta.cli as cli
+
+    assert route.INSTALL_HINT is service.INSTALL_HINT is cli.INSTALL_HINT
+
+
 def test_list_jobs_filters(client: TestClient, media: dict[str, Any], tmp_media_dir: Path) -> None:
     body = {"media_id": media["id"], "output_dir": str(tmp_media_dir)}
     job = client.post("/api/v1/ops/compress", json=body).json()
